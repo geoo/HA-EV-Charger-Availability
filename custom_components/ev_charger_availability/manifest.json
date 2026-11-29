@@ -1,0 +1,13 @@
+{
+  "domain": "ev_charger_availability",
+  "name": "EV Charger Availability",
+  "codeowners": ["@geoo"],
+  "config_flow": true,
+  "dependencies": ["http", "frontend"],
+  "documentation": "https://github.com/geoo/HA-EV-Charger-Availability",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/geoo/HA-EV-Charger-Availability/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

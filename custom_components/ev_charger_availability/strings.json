@@ -1,0 +1,134 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choose a data provider",
+        "data": {
+          "provider": "Provider"
+        }
+      },
+      "api_key": {
+        "title": "API key",
+        "description": "Enter the API key for {provider}.",
+        "data": {
+          "api_key": "API key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "The API key for {provider} was rejected. Enter a new one.",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the provider",
+      "invalid_auth": "Invalid API key"
+    },
+    "abort": {
+      "already_configured": "This provider is already configured",
+      "cannot_connect": "Failed to connect to the provider",
+      "reauth_successful": "Re-authentication was successful"
+    }
+  },
+  "config_subentries": {
+    "station": {
+      "initiate_flow": {
+        "user": "Add charging station"
+      },
+      "entry_type": "Charging station",
+      "step": {
+        "user": {
+          "title": "Search charging stations",
+          "data": {
+            "location": "Search center",
+            "radius": "Radius",
+            "query": "Name filter (optional)",
+            "live_only": "Only stations with live availability"
+          }
+        },
+        "select": {
+          "title": "Select a station",
+          "data": {
+            "station": "Station"
+          }
+        }
+      },
+      "error": {
+        "cannot_connect": "Failed to connect to the provider",
+        "invalid_auth": "Invalid API key",
+        "no_stations": "No matching stations found. Try a larger radius or disable the live-only filter."
+      },
+      "abort": {
+        "reconfigure_successful": "Station updated"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling",
+        "data": {
+          "scan_interval": "Update interval",
+          "fast_scan_interval": "Fast update interval while an alarm is armed",
+          "watch_timeout": "Alarm time limit"
+        }
+      }
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "mobidata_bw": "MobiData BW / Mobilithek (Germany, no key needed)",
+        "tomtom": "TomTom (Europe/global, API key)",
+        "nobil": "NOBIL (Nordics, API key)",
+        "google_places": "Google Places (global, API key, paid)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_chargers": {
+        "name": "Free chargers"
+      },
+      "free_connector": {
+        "name": "Free {connector} chargers"
+      }
+    },
+    "binary_sensor": {
+      "any_free": {
+        "name": "Charger available"
+      }
+    },
+    "select": {
+      "watch": {
+        "name": "Alarm: notify when free",
+        "state": {
+          "off": "Off",
+          "any": "Any connector",
+          "type1": "Type 1",
+          "type2": "Type 2",
+          "ccs": "CCS",
+          "chademo": "CHAdeMO",
+          "tesla": "Tesla/NACS",
+          "schuko": "Schuko",
+          "other": "Other"
+        }
+      }
+    },
+    "event": {
+      "watch_event": {
+        "name": "Alarm",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "free": "A charger is free",
+              "expired": "Alarm expired"
+            }
+          }
+        }
+      }
+    }
+  }
+}

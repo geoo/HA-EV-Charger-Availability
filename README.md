@@ -1,0 +1,86 @@
+# EV Charger Availability for Home Assistant
+
+Shows how many EV charging points are free at a charging station, live, as Home Assistant entities and a Lovelace card.
+
+A **provider** (data service) is added as an integration entry; **charging stations** are added to it as sub-entries (*Add charging station*), found by a location/radius search.
+
+## Providers
+
+| Provider | Region | Key | Live data |
+|---|---|---|---|
+| MobiData BW / Mobilithek (OCPDB, German National Access Point) | Germany (strongest in Baden-Württemberg, also other regions) | none | per charging point, for operators that deliver live data (EnBW, chargecloud, Tesla, …) |
+| NOBIL | Nordic countries | [free key](https://nobil.no) | station-level free count, only for stations flagged "real-time" |
+| Google Places | global | API key (paid beyond the free tier) | per connector type |
+| TomTom | Europe/global | [API key](https://developer.tomtom.com) (free tier; check TomTom's terms) | per connector type, only for stations TomTom has availability for |
+
+When searching, "Only stations with live availability" is on by default, because many registered stations (e.g. Bundesnetzagentur register) are static only.
+
+## Entities (one device per station)
+
+- `sensor` **Free chargers** – free charging points; attributes: `total`, `occupied`, `reserved`, `out_of_order`, `last_updated`, `connectors`
+- `sensor` **Free <type> chargers** – one per connector type (CCS, Type 2, CHAdeMO, …) with `total`, `max_power_kw`, …
+- `binary_sensor` **Charger available** – on if at least one is free
+
+- `select` **Alarm: notify when free** – arm an alarm for *Any connector* or one connector type (e.g. Type 2)
+- `event` **Alarm** – fires `free` (with `connector_type` and `available`) or `expired`
+
+A charging point (EVSE) with several connectors is counted once, under its strongest connector. Unknown availability is `unknown`, never `0`.
+
+## Alarm: notify me when a charger is free
+
+Select a connector type in the station's **Alarm** select. While an alarm is armed, the provider is polled at the *fast update interval* (default 2 min; see the entry's options). The alarm fires **once**: when the watched type has a free charging point (immediately, if one already is), the event entity fires `free` and the select returns to *Off*, and polling returns to the normal interval. It also switches off by itself after the *alarm time limit* (default 60 min) and fires `expired`.
+
+Fast polling applies to all stations of the same provider. Mind your provider's request limits (e.g. TomTom: one request per station per poll).
+
+```yaml
+automation:
+  - alias: Charger alarm
+    triggers:
+      - trigger: state
+        entity_id: event.<station>_alarm
+    actions:
+      - choose:
+          - conditions: "{{ trigger.to_state.attributes.event_type == 'free' }}"
+            sequence:
+              - action: notify.mobile_app_<phone>
+                data:
+                  message: >-
+                    A {{ '' if trigger.to_state.attributes.connector_type == 'any'
+                    else trigger.to_state.attributes.connector_type ~ ' ' }}charger is free
+          - conditions: "{{ trigger.to_state.attributes.event_type == 'expired' }}"
+            sequence:
+              - action: notify.mobile_app_<phone>
+                data:
+                  message: "The charger alarm expired without a free charger"
+```
+
+Armed alarms are not restored after a Home Assistant restart.
+
+## Lovelace card
+
+The card resource is registered automatically.
+
+```yaml
+type: custom:ev-charger-card
+entity: sensor.<station>_free_chargers
+name: Optional title
+```
+
+## Installation
+
+Add this repository as a custom repository in HACS (type *Integration*), install, restart, then *Settings → Devices & services → Add integration → EV Charger Availability*. The update interval (default 5 min) is under the entry's options.
+
+## Development
+
+```bash
+uv venv --python 3.14 .venv && uv pip install --python .venv/bin/python -r requirements_test.txt
+.venv/bin/python -m pytest
+.venv/bin/ruff check .
+```
+
+## Limitations
+
+- NOBIL per-connector real-time status (Enova WebSocket stream) is not implemented.
+- NOBIL, Google Places and TomTom parsing is based on the API documentation and fixtures; the NOBIL and Google ones have not been run against live keys.
+- TomTom uses one availability request per station and refresh; keep the update interval and station count within your plan's daily limit.
+- Availability freshness depends on the operator; see the `last_updated` attribute.

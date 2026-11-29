@@ -1,0 +1,134 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Datenanbieter wählen",
+        "data": {
+          "provider": "Anbieter"
+        }
+      },
+      "api_key": {
+        "title": "API-Schlüssel",
+        "description": "API-Schlüssel für {provider} eingeben.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut authentifizieren",
+        "description": "Der API-Schlüssel für {provider} wurde abgelehnt. Bitte einen neuen eingeben.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zum Anbieter fehlgeschlagen",
+      "invalid_auth": "Ungültiger API-Schlüssel"
+    },
+    "abort": {
+      "already_configured": "Dieser Anbieter ist bereits eingerichtet",
+      "cannot_connect": "Verbindung zum Anbieter fehlgeschlagen",
+      "reauth_successful": "Erneute Authentifizierung erfolgreich"
+    }
+  },
+  "config_subentries": {
+    "station": {
+      "initiate_flow": {
+        "user": "Ladestation hinzufügen"
+      },
+      "entry_type": "Ladestation",
+      "step": {
+        "user": {
+          "title": "Ladestationen suchen",
+          "data": {
+            "location": "Suchzentrum",
+            "radius": "Radius",
+            "query": "Namensfilter (optional)",
+            "live_only": "Nur Stationen mit Live-Verfügbarkeit"
+          }
+        },
+        "select": {
+          "title": "Station auswählen",
+          "data": {
+            "station": "Station"
+          }
+        }
+      },
+      "error": {
+        "cannot_connect": "Verbindung zum Anbieter fehlgeschlagen",
+        "invalid_auth": "Ungültiger API-Schlüssel",
+        "no_stations": "Keine passenden Stationen gefunden. Größeren Radius wählen oder den Live-Filter deaktivieren."
+      },
+      "abort": {
+        "reconfigure_successful": "Station aktualisiert"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Abfrage",
+        "data": {
+          "scan_interval": "Aktualisierungsintervall",
+          "fast_scan_interval": "Schnelles Intervall bei aktivem Alarm",
+          "watch_timeout": "Zeitlimit des Alarms"
+        }
+      }
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "mobidata_bw": "MobiData BW / Mobilithek (Deutschland, kein Schlüssel nötig)",
+        "tomtom": "TomTom (Europa/weltweit, API-Schlüssel)",
+        "nobil": "NOBIL (Nordeuropa, API-Schlüssel)",
+        "google_places": "Google Places (weltweit, API-Schlüssel, kostenpflichtig)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_chargers": {
+        "name": "Freie Ladepunkte"
+      },
+      "free_connector": {
+        "name": "Freie {connector}-Ladepunkte"
+      }
+    },
+    "binary_sensor": {
+      "any_free": {
+        "name": "Ladepunkt verfügbar"
+      }
+    },
+    "select": {
+      "watch": {
+        "name": "Alarm: melden, wenn frei",
+        "state": {
+          "off": "Aus",
+          "any": "Beliebiger Stecker",
+          "type1": "Typ 1",
+          "type2": "Typ 2",
+          "ccs": "CCS",
+          "chademo": "CHAdeMO",
+          "tesla": "Tesla/NACS",
+          "schuko": "Schuko",
+          "other": "Andere"
+        }
+      }
+    },
+    "event": {
+      "watch_event": {
+        "name": "Alarm",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "free": "Ein Ladepunkt ist frei",
+              "expired": "Alarm abgelaufen"
+            }
+          }
+        }
+      }
+    }
+  }
+}

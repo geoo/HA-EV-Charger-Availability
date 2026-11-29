@@ -1,0 +1,95 @@
+const esc = (v) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+class EvChargerCard extends HTMLElement {
+  static getStubConfig(hass) {
+    const entity = Object.keys(hass.states).find(
+      (id) => id.startsWith("sensor.") && hass.states[id].attributes.connectors
+    );
+    return { entity: entity || "" };
+  }
+
+  setConfig(config) {
+    if (!config.entity) {
+      throw new Error("Please define an entity (the 'Free chargers' sensor).");
+    }
+    this._config = config;
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: "open" });
+    }
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    this._render();
+  }
+
+  getCardSize() {
+    return 3;
+  }
+
+  _render() {
+    const stateObj = this._hass.states[this._config.entity];
+    if (!stateObj) {
+      this.shadowRoot.innerHTML = `<ha-card><div class="msg" style="padding:16px">Entity not found: ${esc(this._config.entity)}</div></ha-card>`;
+      return;
+    }
+    const attrs = stateObj.attributes;
+    const known = !["unknown", "unavailable"].includes(stateObj.state);
+    const total = attrs.total ?? 0;
+    const name =
+      this._config.name ||
+      (attrs.friendly_name || "").replace(/ Free chargers$/i, "") ||
+      this._config.entity;
+    const free = Number(stateObj.state);
+    const color = !known ? "var(--disabled-text-color)" : free > 0 ? "var(--success-color, #43a047)" : "var(--error-color, #db4437)";
+    const rows = (attrs.connectors || [])
+      .map((c) => {
+        const dots = Array.from({ length: c.total }, (_, i) => {
+          const cls = c.available == null ? "unknown" : i < c.available ? "free" : "busy";
+          return `<span class="dot ${cls}"></span>`;
+        }).join("");
+        const power = c.max_power_kw ? ` · ${Math.round(c.max_power_kw)} kW` : "";
+        const avail = c.available == null ? "?" : c.available;
+        return `<div class="row"><span class="type">${esc(c.label)}${power}</span><span class="dots">${dots}</span><span class="count">${avail}/${c.total}</span></div>`;
+      })
+      .join("");
+    const updated = attrs.last_updated
+      ? new Date(attrs.last_updated).toLocaleString(this._hass.locale?.language)
+      : "";
+    this.shadowRoot.innerHTML = `
+      <style>
+        .wrap { padding: 16px; }
+        .head { display: flex; justify-content: space-between; align-items: center; }
+        .name { font-size: 1.1em; font-weight: 500; }
+        .big { font-size: 2em; font-weight: 600; color: ${color}; }
+        .row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+        .type { flex: 0 0 9em; }
+        .dots { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .free { background: var(--success-color, #43a047); }
+        .busy { background: var(--error-color, #db4437); }
+        .unknown { background: var(--disabled-text-color, #9e9e9e); }
+        .count { min-width: 3em; text-align: right; }
+        .foot { margin-top: 12px; font-size: 0.8em; color: var(--secondary-text-color); }
+      </style>
+      <ha-card>
+        <div class="wrap">
+          <div class="head">
+            <span class="name">${esc(name)}</span>
+            <span class="big">${known ? `${free}/${total}` : "?"}</span>
+          </div>
+          ${rows}
+          ${updated ? `<div class="foot">${esc(updated)}</div>` : ""}
+        </div>
+      </ha-card>`;
+  }
+}
+
+customElements.define("ev-charger-card", EvChargerCard);
+window.customCards = window.customCards || [];
+window.customCards.push({
+  type: "ev-charger-card",
+  name: "EV Charger Availability",
+  description: "Free charging points of a station, by connector type.",
+});

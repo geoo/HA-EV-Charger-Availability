@@ -1,0 +1,76 @@
+{
+ "address": "Kernerplatz 9",
+ "postal_code": "70182",
+ "city": "Stuttgart",
+ "country": "DEU",
+ "time_zone": "Europe/Berlin",
+ "last_updated": "2026-11-29T12:04:44Z",
+ "help_phone": "+49 721 72 586 460",
+ "has_in_person_support": false,
+ "facilities": [],
+ "facility_description": "",
+ "id": "308953",
+ "publish": true,
+ "original_id": "800002564",
+ "source": "datex2_enbw",
+ "official_region_code": "081110000000",
+ "opening_times": {
+  "twentyfourseven": true
+ },
+ "coordinates": {
+  "latitude": 48.783936,
+  "longitude": 9.190042,
+  "lat": 48.783936,
+  "lon": 9.190042
+ },
+ "operator": {
+  "name": "ENBW",
+  "emobility_uid": "EBW"
+ },
+ "evses": [
+  {
+   "uid": "262348202",
+   "evse_id": "DE*EBW*E904006*1",
+   "status": "AVAILABLE",
+   "presence": "PRESENT",
+   "last_updated": "2026-11-29T12:04:44Z",
+   "status_last_updated": "2026-11-29T12:04:44Z",
+   "original_uid": "DE*EBW*E904006*1",
+   "connectors": [
+    {
+     "standard": "IEC_62196_T2",
+     "format": "SOCKET",
+     "power_type": "AC_3_PHASE",
+     "max_voltage": 230,
+     "max_amperage": 95,
+     "max_electric_power": 22000,
+     "last_updated": "2026-11-29T02:16:29Z",
+     "id": "263133702",
+     "original_id": "0"
+    }
+   ]
+  },
+  {
+   "uid": "262348203",
+   "evse_id": "DE*EBW*E904006*2",
+   "status": "CHARGING",
+   "presence": "PRESENT",
+   "last_updated": "2026-11-29T09:51:15Z",
+   "status_last_updated": "2026-11-29T09:51:15Z",
+   "original_uid": "DE*EBW*E904006*2",
+   "connectors": [
+    {
+     "standard": "IEC_62196_T2",
+     "format": "SOCKET",
+     "power_type": "AC_3_PHASE",
+     "max_voltage": 230,
+     "max_amperage": 95,
+     "max_electric_power": 22000,
+     "last_updated": "2026-11-29T02:16:29Z",
+     "id": "263133703",
+     "original_id": "0"
+    }
+   ]
+  }
+ ]
+}
