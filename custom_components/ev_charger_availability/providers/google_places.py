@@ -156,9 +156,9 @@ def parse_status(station_id: str, place: dict[str, Any]) -> StationStatus:
             group.available = (group.available or 0) + avail
             group.out_of_order = (group.out_of_order or 0) + oos
             group.occupied = (group.occupied or 0) + max(count - avail - oos, 0)
-        if stamp := agg.get("availabilityLastUpdateTime"):
-            if parsed := dt_util.parse_datetime(stamp):
-                stamps.append(parsed)
+        stamp = agg.get("availabilityLastUpdateTime")
+        if stamp and (parsed := dt_util.parse_datetime(stamp)):
+            stamps.append(parsed)
     return StationStatus(
         station_id,
         sorted(groups.values(), key=lambda g: g.connector_type),

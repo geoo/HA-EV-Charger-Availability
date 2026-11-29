@@ -31,11 +31,11 @@ class WatchEvent(StationEntity, EventEntity):
     """``free`` when the watched connector type has a free charging point."""
 
     _attr_translation_key = "watch_event"
-    _attr_event_types = [EVENT_FREE, EVENT_EXPIRED]
     _attr_icon = "mdi:bell-ring"
 
     def __init__(self, coordinator: ChargerCoordinator, subentry: ConfigSubentry) -> None:
         super().__init__(coordinator, subentry, "watch_event")
+        self._attr_event_types = [EVENT_FREE, EVENT_EXPIRED]
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
