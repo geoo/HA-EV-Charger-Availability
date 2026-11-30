@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#43a047"/>
+      <stop offset="1" stop-color="#1b5e20"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <!-- charging station -->
+  <rect x="52" y="188" width="116" height="18" rx="9" fill="#fff"/>
+  <rect x="64" y="46" width="92" height="150" rx="14" fill="#fff"/>
+  <rect x="80" y="62" width="60" height="60" rx="8" fill="#2e7d32"/>
+  <polygon points="113,68 93,100 108,100 102,118 128,84 113,84" fill="#fff"/>
+  <!-- availability: free, free, busy -->
+  <circle cx="88" cy="152" r="8" fill="#43a047"/>
+  <circle cx="110" cy="152" r="8" fill="#43a047"/>
+  <circle cx="132" cy="152" r="8" fill="#bdbdbd"/>
+  <!-- cable and plug -->
+  <path d="M156 146 C 196 146 196 128 196 108" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+  <rect x="182" y="66" width="28" height="42" rx="9" fill="#fff"/>
+  <rect x="188" y="50" width="5" height="18" rx="2.5" fill="#fff"/>
+  <rect x="199" y="50" width="5" height="18" rx="2.5" fill="#fff"/>
+</svg>

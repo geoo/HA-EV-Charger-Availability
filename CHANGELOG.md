@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0-beta4] - 2026-11-30
+
+### Added
+- Integration icon (`brand/icon.png` and `brand/icon@2x.png`, source in `assets/icon.svg`).
+
 ## [1.0.0-beta3] - 2026-11-30
 
 ### Added
@@ -32,7 +37,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - NOBIL and Google Places have not been tested against live API keys.
 - Armed alarms are not restored after a Home Assistant restart.
 
-[Unreleased]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta3...HEAD
+[Unreleased]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta4...HEAD
+[1.0.0-beta4]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta3...v1.0.0-beta4
 [1.0.0-beta3]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta2...v1.0.0-beta3
 [1.0.0-beta2]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta1...v1.0.0-beta2
 [1.0.0-beta1]: https://github.com/geoo/HA-EV-Charger-Availability/releases/tag/v1.0.0-beta1
