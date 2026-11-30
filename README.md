@@ -58,7 +58,7 @@ Armed alarms are not restored after a Home Assistant restart.
 
 ## Lovelace card
 
-The card resource is registered automatically.
+The card resource is registered automatically. It shows the free count, one row per connector type and a footer with **Last update** (when Home Assistant last polled the provider, e.g. "2 minutes ago") and **Provider status** (the timestamp the provider reports for the data; it can be much older if the status hasn't changed). Both are shown in English or German, following your Home Assistant language.
 
 ```yaml
 type: custom:ev-charger-card

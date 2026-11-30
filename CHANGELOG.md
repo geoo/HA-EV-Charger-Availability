@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.0-beta2] - 2026-11-30
+
+### Changed
+- Lovelace card: the footer shows "Last update" (last poll) and "Provider status" as relative times (for example "2 minutes ago"), in English or German.
+
+## [1.0.0-beta1] - 2026-11-29
+
+### Added
+- Provider-based integration: a provider is the integration entry and charging stations are added to it as sub-entries, found by a location and radius search with an optional name filter and a "live only" filter.
+- Providers: MobiData BW / Mobilithek (Germany, no key), TomTom (API key), NOBIL (Nordics, API key) and Google Places (API key).
+- Entities per station: "Free chargers" sensor, one free-count sensor per connector type, and a "Charger available" binary sensor.
+- Alarm: an "Alarm" select to arm a watch for any connector or one connector type, and an "Alarm" event entity that fires `free` or `expired`. Polling speeds up while an alarm is armed; the alarm switches off after it fires or after a time limit.
+- Options: update interval, fast update interval and alarm time limit.
+- Lovelace card `custom:ev-charger-card`, registered automatically.
+- Re-authentication for API keys, diagnostics, and English and German translations.
+- Release workflow: pushing a `v*` tag checks the manifest version, runs lint and tests, and publishes a GitHub release with `ev_charger_availability.zip`.
+
+### Known limitations
+- NOBIL per-connector real-time status is not implemented; only the station-level count is used.
+- NOBIL and Google Places have not been tested against live API keys.
+- Armed alarms are not restored after a Home Assistant restart.
+
+[Unreleased]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta2...HEAD
+[1.0.0-beta2]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta1...v1.0.0-beta2
+[1.0.0-beta1]: https://github.com/geoo/HA-EV-Charger-Availability/releases/tag/v1.0.0-beta1

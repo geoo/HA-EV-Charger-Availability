@@ -1,12 +1,36 @@
 const esc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+const TEXT = {
+  en: { now: "just now", updated: "Last update", provider: "Provider status" },
+  de: { now: "gerade eben", updated: "Letzte Aktualisierung", provider: "Status vom Anbieter" },
+};
+
+function relativeTime(date, lang) {
+  const t = TEXT[(lang || "en").slice(0, 2)] || TEXT.en;
+  const seconds = Math.round((Date.now() - date.getTime()) / 1000);
+  if (seconds < 60) return t.now;
+  const rtf = new Intl.RelativeTimeFormat(lang || "en", { numeric: "always" });
+  if (seconds < 3600) return rtf.format(-Math.floor(seconds / 60), "minute");
+  if (seconds < 86400) return rtf.format(-Math.floor(seconds / 3600), "hour");
+  return rtf.format(-Math.floor(seconds / 86400), "day");
+}
+
 class EvChargerCard extends HTMLElement {
   static getStubConfig(hass) {
     const entity = Object.keys(hass.states).find(
       (id) => id.startsWith("sensor.") && hass.states[id].attributes.connectors
     );
     return { entity: entity || "" };
+  }
+
+  connectedCallback() {
+    // Re-render so "x minutes ago" keeps counting between state updates.
+    this._timer = setInterval(() => this._hass && this._render(), 30000);
+  }
+
+  disconnectedCallback() {
+    clearInterval(this._timer);
   }
 
   setConfig(config) {
@@ -54,9 +78,17 @@ class EvChargerCard extends HTMLElement {
         return `<div class="row"><span class="type">${esc(c.label)}${power}</span><span class="dots">${dots}</span><span class="count">${avail}/${c.total}</span></div>`;
       })
       .join("");
-    const updated = attrs.last_updated
-      ? new Date(attrs.last_updated).toLocaleString(this._hass.locale?.language)
-      : "";
+    const lang = this._hass.locale?.language;
+    const t = TEXT[(lang || "en").slice(0, 2)] || TEXT.en;
+    const polled = new Date(stateObj.last_reported || stateObj.last_updated);
+    const providerTime = attrs.last_updated ? new Date(attrs.last_updated) : null;
+    const foot = [
+      `${t.updated}: ${relativeTime(polled, lang)}`,
+      providerTime ? `${t.provider}: ${relativeTime(providerTime, lang)}` : "",
+    ]
+      .filter(Boolean)
+      .map((line) => `<div>${esc(line)}</div>`)
+      .join("");
     this.shadowRoot.innerHTML = `
       <style>
         .wrap { padding: 16px; }
@@ -80,7 +112,7 @@ class EvChargerCard extends HTMLElement {
             <span class="big">${known ? `${free}/${total}` : "?"}</span>
           </div>
           ${rows}
-          ${updated ? `<div class="foot">${esc(updated)}</div>` : ""}
+          <div class="foot">${foot}</div>
         </div>
       </ha-card>`;
   }
