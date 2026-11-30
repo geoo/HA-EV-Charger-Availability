@@ -32,6 +32,7 @@ _LOGGER = logging.getLogger(__name__)
 
 EVENT_FREE = "free"
 EVENT_EXPIRED = "expired"
+EVENT_CHANGED = "changed"
 
 WatchListener = Callable[[str, str, dict[str, Any]], None]
 
@@ -70,6 +71,7 @@ class ChargerCoordinator(DataUpdateCoordinator[dict[str, StationStatus]]):
         )
         self.provider = provider
         self.watches: dict[str, Watch] = {}
+        self._last_available: dict[str, int | None] = {}
         self._watch_listeners: list[WatchListener] = []
 
     @property
@@ -130,6 +132,27 @@ class ChargerCoordinator(DataUpdateCoordinator[dict[str, StationStatus]]):
                     {"connector_type": watch.target, "available": free},
                 )
 
+    def _check_changes(self, data: dict[str, StationStatus]) -> None:
+        """Fire ``changed`` when the known free count differs from the last poll."""
+        for station_id, status in data.items():
+            current = status.available
+            previous = self._last_available.get(station_id)
+            self._last_available[station_id] = current
+            if previous is None or current is None or previous == current:
+                continue
+            self._notify(
+                station_id,
+                EVENT_CHANGED,
+                {
+                    "available": current,
+                    "previous": previous,
+                    "total": status.total,
+                    "connectors": {
+                        g.connector_type: g.available for g in status.groups
+                    },
+                },
+            )
+
     async def _async_update_data(self) -> dict[str, StationStatus]:
         self._expire_watches()
         self._apply_interval()
@@ -142,6 +165,7 @@ class ChargerCoordinator(DataUpdateCoordinator[dict[str, StationStatus]]):
             raise ConfigEntryAuthFailed(str(err)) from err
         except ProviderConnectionError as err:
             raise UpdateFailed(str(err)) from err
+        self._check_changes(data)
         self._check_watches(data)
         self._apply_interval()
         return data

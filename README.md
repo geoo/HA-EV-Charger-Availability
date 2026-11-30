@@ -20,9 +20,9 @@ When searching, "Only stations with live availability" is on by default, because
 - `sensor` **Free chargers** – free charging points; attributes: `total`, `occupied`, `reserved`, `out_of_order`, `last_updated`, `connectors`
 - `sensor` **Free <type> chargers** – one per connector type (CCS, Type 2, CHAdeMO, …) with `total`, `max_power_kw`, …
 - `binary_sensor` **Charger available** – on if at least one is free
-
 - `select` **Alarm: notify when free** – arm an alarm for *Any connector* or one connector type (e.g. Type 2)
 - `event` **Alarm** – fires `free` (with `connector_type` and `available`) or `expired`
+- `event` **Free chargers changed** – fires `changed` whenever the number of free charging points differs from the previous poll; attributes `available`, `previous`, `total` and `connectors` (free count per connector type). Not fired on the first poll after startup, nor when the count is unknown
 
 A charging point (EVSE) with several connectors is counted once, under its strongest connector. Unknown availability is `unknown`, never `0`.
 
@@ -55,6 +55,34 @@ automation:
 ```
 
 Armed alarms are not restored after a Home Assistant restart.
+
+## Event: free chargers changed
+
+Each station has a **Free chargers changed** event entity that fires `changed` every time the number of free charging points differs from the previous poll. Attributes:
+
+| Attribute | Meaning |
+|---|---|
+| `available` | new number of free charging points |
+| `previous` | number of free charging points before |
+| `total` | total number of charging points |
+| `connectors` | free charging points per connector type, e.g. `{type2: 1}` |
+
+It is not fired on the first poll after startup, when the count did not change, or when the count is unknown. It can only fire as often as the provider is polled (update interval; faster while an alarm is armed), so changes that happen and revert between two polls are not seen.
+
+```yaml
+automation:
+  - alias: Free chargers changed
+    triggers:
+      - trigger: state
+        entity_id: event.<station>_free_chargers_changed
+    actions:
+      - action: notify.mobile_app_<phone>
+        data:
+          message: >-
+            Free chargers: {{ trigger.to_state.attributes.previous }} →
+            {{ trigger.to_state.attributes.available }}
+            of {{ trigger.to_state.attributes.total }}
+```
 
 ## Lovelace card
 

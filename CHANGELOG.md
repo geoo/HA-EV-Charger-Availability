@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0-beta3] - 2026-11-30
+
+### Added
+- "Free chargers changed" event entity: fires `changed` with `available`, `previous`, `total` and per-connector-type counts whenever a station's free count changes.
+
 ## [1.0.0-beta2] - 2026-11-30
 
 ### Changed
@@ -27,6 +32,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - NOBIL and Google Places have not been tested against live API keys.
 - Armed alarms are not restored after a Home Assistant restart.
 
-[Unreleased]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta2...HEAD
+[Unreleased]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta3...HEAD
+[1.0.0-beta3]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta2...v1.0.0-beta3
 [1.0.0-beta2]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta1...v1.0.0-beta2
 [1.0.0-beta1]: https://github.com/geoo/HA-EV-Charger-Availability/releases/tag/v1.0.0-beta1

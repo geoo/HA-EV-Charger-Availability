@@ -100,8 +100,8 @@ async def test_setup_with_existing_station(hass: HomeAssistant, aioclient_mock) 
     unique_ids = {e.unique_id for e in registry.entities.values()}
     assert f"mobidata_bw_{LOCATION['id']}_free" in unique_ids
     assert f"mobidata_bw_{LOCATION['id']}_any_free" in unique_ids
-    # summary, one connector type, binary sensor, watch select, watch event
-    assert len(unique_ids) == 5
+    # summary, one connector type, binary sensor, watch select, two events
+    assert len(unique_ids) == 6
 
 
 def _location_with(statuses: list[str]) -> dict:
@@ -210,3 +210,40 @@ async def test_alarm_expires_after_time_limit(
     assert hass.states.get(select_id).state == "off"
     assert hass.states.get(_entity(hass, "event", "watch_event")).attributes["event_type"] == "expired"
     assert entry.runtime_data.update_interval == timedelta(minutes=5)
+
+
+async def test_change_event_fires_only_when_free_count_changes(
+    hass: HomeAssistant, aioclient_mock
+) -> None:
+    entry = await _setup_station(hass, aioclient_mock, ["CHARGING", "CHARGING"])
+    coordinator = entry.runtime_data
+    event_id = _entity(hass, "event", "change_event")
+    # No event for the initial load.
+    assert hass.states.get(event_id).attributes["event_type"] is None
+
+    async def poll(statuses):
+        aioclient_mock.clear_requests()
+        aioclient_mock.get(
+            f"{BASE_URL}/locations/{LOCATION['id']}", json=_location_with(statuses)
+        )
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+        return hass.states.get(event_id)
+
+    # Same free count (0): no event.
+    assert (await poll(["CHARGING", "CHARGING"])).attributes["event_type"] is None
+
+    state = await poll(["AVAILABLE", "CHARGING"])
+    attrs = state.attributes
+    assert (attrs["event_type"], attrs["available"], attrs["previous"], attrs["total"]) == (
+        "changed",
+        1,
+        0,
+        2,
+    )
+    assert attrs["connectors"] == {"type2": 1}
+    first = state.state
+
+    # Unchanged poll does not fire again; a real change does.
+    assert (await poll(["AVAILABLE", "CHARGING"])).state == first
+    assert (await poll(["AVAILABLE", "AVAILABLE"])).attributes["available"] == 2
