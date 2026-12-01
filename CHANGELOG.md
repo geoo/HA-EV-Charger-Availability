@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0-beta5] - 2026-12-01
+
+### Changed
+- Lovelace card: "Last update" now shows when the data was last fetched from the provider instead of when a charger last changed; the "Provider status" line was removed.
+- "Free chargers" sensor: new `last_fetched` attribute (time of the last successful poll, excluded from the recorder).
+
 ## [1.0.0-beta4] - 2026-11-30
 
 ### Added
@@ -37,7 +43,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - NOBIL and Google Places have not been tested against live API keys.
 - Armed alarms are not restored after a Home Assistant restart.
 
-[Unreleased]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta4...HEAD
+[Unreleased]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta5...HEAD
+[1.0.0-beta5]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta4...v1.0.0-beta5
 [1.0.0-beta4]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta3...v1.0.0-beta4
 [1.0.0-beta3]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta2...v1.0.0-beta3
 [1.0.0-beta2]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta1...v1.0.0-beta2

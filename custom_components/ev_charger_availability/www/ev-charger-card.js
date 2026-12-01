@@ -2,8 +2,8 @@ const esc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 const TEXT = {
-  en: { now: "just now", updated: "Last update", provider: "Provider status" },
-  de: { now: "gerade eben", updated: "Letzte Aktualisierung", provider: "Status vom Anbieter" },
+  en: { now: "just now", updated: "Last update" },
+  de: { now: "gerade eben", updated: "Letzte Aktualisierung" },
 };
 
 function relativeTime(date, lang) {
@@ -80,15 +80,9 @@ class EvChargerCard extends HTMLElement {
       .join("");
     const lang = this._hass.locale?.language;
     const t = TEXT[(lang || "en").slice(0, 2)] || TEXT.en;
-    const polled = new Date(stateObj.last_reported || stateObj.last_updated);
-    const providerTime = attrs.last_updated ? new Date(attrs.last_updated) : null;
-    const foot = [
-      `${t.updated}: ${relativeTime(polled, lang)}`,
-      providerTime ? `${t.provider}: ${relativeTime(providerTime, lang)}` : "",
-    ]
-      .filter(Boolean)
-      .map((line) => `<div>${esc(line)}</div>`)
-      .join("");
+    // Time of the last successful fetch from the provider, not of the last charger change.
+    const fetched = attrs.last_fetched ? new Date(attrs.last_fetched) : null;
+    const foot = fetched ? `${esc(t.updated)}: ${esc(relativeTime(fetched, lang))}` : "";
     this.shadowRoot.innerHTML = `
       <style>
         .wrap { padding: 16px; }

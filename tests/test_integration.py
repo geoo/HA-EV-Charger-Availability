@@ -247,3 +247,23 @@ async def test_change_event_fires_only_when_free_count_changes(
     # Unchanged poll does not fire again; a real change does.
     assert (await poll(["AVAILABLE", "CHARGING"])).state == first
     assert (await poll(["AVAILABLE", "AVAILABLE"])).attributes["available"] == 2
+
+
+async def test_last_fetched_attribute_tracks_each_poll(
+    hass: HomeAssistant, aioclient_mock, freezer
+) -> None:
+    from datetime import timedelta
+
+    entry = await _setup_station(hass, aioclient_mock, ["CHARGING", "CHARGING"])
+    state = hass.states.get(
+        next(s.entity_id for s in hass.states.async_all() if s.attributes.get("connectors"))
+    )
+    first = state.attributes["last_fetched"]
+    assert first is not None
+
+    # Same data, later poll: only the fetch time moves.
+    freezer.tick(timedelta(minutes=5))
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    state = hass.states.get(state.entity_id)
+    assert state.attributes["last_fetched"] > first

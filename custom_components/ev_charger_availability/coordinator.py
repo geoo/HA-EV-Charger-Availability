@@ -72,6 +72,7 @@ class ChargerCoordinator(DataUpdateCoordinator[dict[str, StationStatus]]):
         self.provider = provider
         self.watches: dict[str, Watch] = {}
         self._last_available: dict[str, int | None] = {}
+        self.last_fetched: datetime | None = None
         self._watch_listeners: list[WatchListener] = []
 
     @property
@@ -165,6 +166,7 @@ class ChargerCoordinator(DataUpdateCoordinator[dict[str, StationStatus]]):
             raise ConfigEntryAuthFailed(str(err)) from err
         except ProviderConnectionError as err:
             raise UpdateFailed(str(err)) from err
+        self.last_fetched = dt_util.utcnow()
         self._check_changes(data)
         self._check_watches(data)
         self._apply_interval()

@@ -17,7 +17,7 @@ When searching, "Only stations with live availability" is on by default, because
 
 ## Entities (one device per station)
 
-- `sensor` **Free chargers** – free charging points; attributes: `total`, `occupied`, `reserved`, `out_of_order`, `last_updated`, `connectors`
+- `sensor` **Free chargers** – free charging points; attributes: `total`, `occupied`, `reserved`, `out_of_order`, `last_updated` (time reported by the provider), `last_fetched` (time of the last successful poll), `connectors`
 - `sensor` **Free <type> chargers** – one per connector type (CCS, Type 2, CHAdeMO, …) with `total`, `max_power_kw`, …
 - `binary_sensor` **Charger available** – on if at least one is free
 - `select` **Alarm: notify when free** – arm an alarm for *Any connector* or one connector type (e.g. Type 2)
@@ -86,7 +86,7 @@ automation:
 
 ## Lovelace card
 
-The card resource is registered automatically. It shows the free count, one row per connector type and a footer with **Last update** (when Home Assistant last polled the provider, e.g. "2 minutes ago") and **Provider status** (the timestamp the provider reports for the data; it can be much older if the status hasn't changed). Both are shown in English or German, following your Home Assistant language.
+The card resource is registered automatically. It shows the free count, one row per connector type and a footer with **Last update**: when Home Assistant last successfully fetched the data from the provider (for example "2 minutes ago"), not when a charger last changed. It follows your Home Assistant language (English or German).
 
 ```yaml
 type: custom:ev-charger-card

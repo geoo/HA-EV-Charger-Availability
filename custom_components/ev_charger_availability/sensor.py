@@ -59,6 +59,8 @@ class FreeChargersSensor(StationEntity, SensorEntity):
     _attr_translation_key = "free_chargers"
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:ev-station"
+    # Changes on every poll; keep it out of the recorder database.
+    _unrecorded_attributes = frozenset({"last_fetched"})
 
     def __init__(self, coordinator: ChargerCoordinator, subentry: ConfigSubentry) -> None:
         super().__init__(coordinator, subentry, "free")
@@ -77,6 +79,11 @@ class FreeChargersSensor(StationEntity, SensorEntity):
             "reserved": status.reserved,
             "out_of_order": status.out_of_order,
             "last_updated": status.last_updated.isoformat() if status.last_updated else None,
+            "last_fetched": (
+                self.coordinator.last_fetched.isoformat()
+                if self.coordinator.last_fetched
+                else None
+            ),
             "connectors": [
                 {
                     "type": g.connector_type,
