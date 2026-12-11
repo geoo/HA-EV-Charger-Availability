@@ -9,14 +9,21 @@
       },
       "api_key": {
         "title": "API key",
-        "description": "Enter the API key for {provider}.",
+        "description": "Enter the API key for {provider}. For TomTom you can enter several keys, one per line: if a key is rejected or over its limit, the next one is used.",
         "data": {
           "api_key": "API key"
         }
       },
       "reauth_confirm": {
         "title": "Re-authenticate",
-        "description": "The API key for {provider} was rejected. Enter a new one.",
+        "description": "The API key for {provider} was rejected. Enter a new one (TomTom: all keys, one per line).",
+        "data": {
+          "api_key": "API key"
+        }
+      },
+      "reconfigure": {
+        "title": "Change API key",
+        "description": "Change the API key for {provider}. For TomTom you can enter several keys, one per line.",
         "data": {
           "api_key": "API key"
         }
@@ -29,7 +36,9 @@
     "abort": {
       "already_configured": "This provider is already configured",
       "cannot_connect": "Failed to connect to the provider",
-      "reauth_successful": "Re-authentication was successful"
+      "reauth_successful": "Re-authentication was successful",
+      "reconfigure_successful": "API key updated",
+      "no_api_key": "This provider does not use an API key"
     }
   },
   "config_subentries": {

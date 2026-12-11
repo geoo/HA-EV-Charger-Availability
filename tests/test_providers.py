@@ -218,3 +218,78 @@ async def test_tomtom_rejected_key(hass: HomeAssistant, aioclient_mock) -> None:
     aioclient_mock.get(f"{TOMTOM}/nearbySearch/.json", status=403)
     with pytest.raises(ProviderAuthError):
         await TomTomProvider(async_get_clientsession(hass), "bad").validate()
+
+
+def _tomtom_two_keys(aioclient_mock, first, second, path="/nearbySearch/.json"):
+    aioclient_mock.get(f"{TOMTOM}{path}?key=k1", **first)
+    aioclient_mock.get(f"{TOMTOM}{path}?key=k2", **second)
+
+
+@pytest.mark.parametrize("status", [403, 429])
+async def test_tomtom_rotates_to_next_key(hass: HomeAssistant, aioclient_mock, status) -> None:
+    _tomtom_two_keys(
+        aioclient_mock, {"status": status}, {"json": {"results": []}}
+    )
+    provider = TomTomProvider(async_get_clientsession(hass), "k1\nk2")
+    assert await provider.search_stations(50.1, 8.7, 500) == []
+    assert [c[1].query["key"] for c in aioclient_mock.mock_calls] == ["k1", "k2"]
+
+    # The failed key is skipped on following calls.
+    await provider.search_stations(50.1, 8.7, 500)
+    assert [c[1].query["key"] for c in aioclient_mock.mock_calls] == ["k1", "k2", "k2"]
+
+
+async def test_tomtom_key_is_retried_after_cooldown(
+    hass: HomeAssistant, aioclient_mock, freezer
+) -> None:
+    from datetime import timedelta
+
+    _tomtom_two_keys(aioclient_mock, {"status": 429}, {"json": {"results": []}})
+    provider = TomTomProvider(async_get_clientsession(hass), "k1, k2")
+    await provider.search_stations(50.1, 8.7, 500)
+    freezer.tick(timedelta(minutes=16))
+    aioclient_mock.clear_requests()
+    _tomtom_two_keys(aioclient_mock, {"json": {"results": []}}, {"json": {"results": []}})
+    await provider.search_stations(50.1, 8.7, 500)
+    assert [c[1].query["key"] for c in aioclient_mock.mock_calls] == ["k1"]
+
+
+async def test_tomtom_all_keys_rate_limited_is_not_an_auth_error(
+    hass: HomeAssistant, aioclient_mock
+) -> None:
+    from custom_components.ev_charger_availability.providers.base import (
+        ProviderConnectionError,
+    )
+
+    _tomtom_two_keys(aioclient_mock, {"status": 429}, {"status": 403})
+    provider = TomTomProvider(async_get_clientsession(hass), "k1 k2")
+    with pytest.raises(ProviderConnectionError):
+        await provider.search_stations(50.1, 8.7, 500)
+
+
+async def test_tomtom_all_keys_rejected_is_an_auth_error(
+    hass: HomeAssistant, aioclient_mock
+) -> None:
+    _tomtom_two_keys(aioclient_mock, {"status": 403}, {"status": 401})
+    provider = TomTomProvider(async_get_clientsession(hass), "k1,k2")
+    with pytest.raises(ProviderAuthError):
+        await provider.search_stations(50.1, 8.7, 500)
+
+
+async def test_tomtom_validate_requires_every_key_to_be_valid(
+    hass: HomeAssistant, aioclient_mock
+) -> None:
+    _tomtom_two_keys(aioclient_mock, {"json": {"results": []}}, {"status": 403})
+    with pytest.raises(ProviderAuthError):
+        await TomTomProvider(async_get_clientsession(hass), "k1\nk2").validate()
+
+    aioclient_mock.clear_requests()
+    _tomtom_two_keys(aioclient_mock, {"json": {"results": []}}, {"status": 429})
+    await TomTomProvider(async_get_clientsession(hass), "k1\nk2").validate()
+
+
+def test_split_keys_handles_separators_and_duplicates() -> None:
+    from custom_components.ev_charger_availability.providers.tomtom import split_keys
+
+    assert split_keys(" a,b;c\n\nb  d ") == ["a", "b", "c", "d"]
+    assert split_keys(None) == []

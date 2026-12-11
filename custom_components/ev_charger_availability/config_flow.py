@@ -43,10 +43,12 @@ from .const import (
     DEFAULT_WATCH_TIMEOUT,
     DOMAIN,
     MIN_SCAN_INTERVAL,
+    PROVIDER_TOMTOM,
     SUBENTRY_STATION,
 )
 from .providers import KEYED_PROVIDERS, PROVIDERS, create_provider
 from .providers.base import ProviderAuthError, ProviderConnectionError
+from .providers.tomtom import split_keys
 
 CONF_QUERY = "query"
 CONF_RADIUS = "radius"
@@ -110,7 +112,7 @@ class EVChargerConfigFlow(ConfigFlow, domain=DOMAIN):
                 return result
         return self.async_show_form(
             step_id="api_key",
-            data_schema=_api_key_schema(),
+            data_schema=_api_key_schema(self._provider),
             errors=errors,
             description_placeholders={"provider": self._provider or ""},
         )
@@ -120,6 +122,7 @@ class EVChargerConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult | None:
         assert self._provider
         errors = errors if errors is not None else {}
+        api_key = _normalize_key(self._provider, api_key)
         error = await _validate(self.hass, self._provider, api_key)
         if error:
             if self._provider in KEYED_PROVIDERS:
@@ -141,20 +144,38 @@ class EVChargerConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reauth_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        entry = self._get_reauth_entry()
+        return await self._async_update_key(
+            self._get_reauth_entry(), "reauth_confirm", user_input
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change the API key(s) of a provider that uses one."""
+        entry = self._get_reconfigure_entry()
+        if entry.data[CONF_PROVIDER] not in KEYED_PROVIDERS:
+            return self.async_abort(reason="no_api_key")
+        return await self._async_update_key(entry, "reconfigure", user_input)
+
+    async def _async_update_key(
+        self, entry: ConfigEntry, step_id: str, user_input: dict[str, Any] | None
+    ) -> ConfigFlowResult:
+        provider = entry.data[CONF_PROVIDER]
         errors: dict[str, str] = {}
         if user_input is not None:
-            error = await _validate(
-                self.hass, entry.data[CONF_PROVIDER], user_input[CONF_API_KEY]
-            )
+            api_key = _normalize_key(provider, user_input[CONF_API_KEY])
+            error = await _validate(self.hass, provider, api_key)
             if not error:
                 return self.async_update_reload_and_abort(
-                    entry, data_updates={CONF_API_KEY: user_input[CONF_API_KEY]}
+                    entry, data_updates={CONF_API_KEY: api_key}
                 )
             errors["base"] = error
         return self.async_show_form(
-            step_id="reauth_confirm",
-            data_schema=_api_key_schema(),
+            step_id=step_id,
+            data_schema=self.add_suggested_values_to_schema(
+                _api_key_schema(provider),
+                {CONF_API_KEY: entry.data.get(CONF_API_KEY, "")},
+            ),
             errors=errors,
             description_placeholders={"provider": entry.title},
         )
@@ -167,15 +188,25 @@ PROVIDER_TITLES = {
     "google_places": "Google Places",
 }
 
+MULTI_KEY_PROVIDERS = {PROVIDER_TOMTOM}
 
-def _api_key_schema() -> vol.Schema:
-    return vol.Schema(
-        {
-            vol.Required(CONF_API_KEY): TextSelector(
-                TextSelectorConfig(type=TextSelectorType.PASSWORD)
-            )
-        }
-    )
+
+def _normalize_key(provider: str, api_key: str | None) -> str | None:
+    """Keep a single key as is; store several keys one per line without duplicates."""
+    if api_key is None:
+        return None
+    if provider in MULTI_KEY_PROVIDERS:
+        return "\n".join(split_keys(api_key))
+    return api_key.strip()
+
+
+def _api_key_schema(provider: str | None = None) -> vol.Schema:
+    if provider in MULTI_KEY_PROVIDERS:
+        # Keys are listed one per line, so the field cannot be a password input.
+        selector = TextSelector(TextSelectorConfig(multiline=True))
+    else:
+        selector = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+    return vol.Schema({vol.Required(CONF_API_KEY): selector})
 
 
 async def _validate(hass, provider: str, api_key: str | None) -> str | None:

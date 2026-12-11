@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0-beta6] - 2026-12-11
+
+### Added
+- TomTom: several API keys (one per line). A rejected key (401/403) or a key over its limit (429) is set aside for a while and the next key is used; keys are tried in the entered order.
+- Reconfigure flow to change the API key(s) of a provider after setup.
+
 ## [1.0.0-beta5] - 2026-12-01
 
 ### Changed
@@ -43,7 +49,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - NOBIL and Google Places have not been tested against live API keys.
 - Armed alarms are not restored after a Home Assistant restart.
 
-[Unreleased]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta5...HEAD
+[Unreleased]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta6...HEAD
+[1.0.0-beta6]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta5...v1.0.0-beta6
 [1.0.0-beta5]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta4...v1.0.0-beta5
 [1.0.0-beta4]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta3...v1.0.0-beta4
 [1.0.0-beta3]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta2...v1.0.0-beta3

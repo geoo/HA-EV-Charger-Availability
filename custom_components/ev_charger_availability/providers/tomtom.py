@@ -7,9 +7,13 @@ TomTom has availability data for (an id in ``dataSources``) can be added.
 from __future__ import annotations
 
 import asyncio
+import logging
+import re
+from datetime import datetime, timedelta
 from typing import Any
 
 from aiohttp import ClientError, ClientSession
+from homeassistant.util import dt as dt_util
 
 from ..models import ConnectorGroup, Station, StationStatus, distance_m
 from .base import (
@@ -19,42 +23,93 @@ from .base import (
 )
 from .connectors import normalize_connector
 
+_LOGGER = logging.getLogger(__name__)
+
 BASE_URL = "https://api.tomtom.com/search/2"
 TIMEOUT = 30
 EV_CATEGORY = "7309"
 MAX_RESULTS = 100
+RATE_LIMIT_COOLDOWN = timedelta(minutes=15)
+REJECTED_COOLDOWN = timedelta(hours=1)
+
+
+def split_keys(value: str | None) -> list[str]:
+    """Split a user supplied key list (newline, comma, semicolon or space separated)."""
+    keys: list[str] = []
+    for part in re.split(r"[\s,;]+", value or ""):
+        if part and part not in keys:
+            keys.append(part)
+    return keys
 
 
 class TomTomProvider(Provider):
-    """Provider using TomTom Search and Charging Availability (API key)."""
+    """Provider using TomTom Search and Charging Availability.
+
+    Several API keys can be given. A key that is rejected (401/403) or over its
+    limit (429) is set aside for a while and the next key is used.
+    """
 
     requires_api_key = True
     supports_query = True
 
     def __init__(self, session: ClientSession, api_key: str) -> None:
         self._session = session
-        self._api_key = api_key
+        self._keys = split_keys(api_key)
+        # key index -> (blocked until, rejected rather than rate limited)
+        self._blocked: dict[int, tuple[datetime, bool]] = {}
 
-    async def _get(self, path: str, params: dict[str, Any]) -> Any:
+    async def _fetch(self, index: int, path: str, params: dict[str, Any]) -> tuple[int, Any]:
         try:
             async with asyncio.timeout(TIMEOUT):
                 resp = await self._session.get(
-                    f"{BASE_URL}{path}", params={**params, "key": self._api_key}
+                    f"{BASE_URL}{path}", params={**params, "key": self._keys[index]}
                 )
-                if resp.status in (401, 403):
-                    raise ProviderAuthError(f"HTTP {resp.status}")
-                if resp.status == 404:
-                    return None
+                if resp.status in (401, 403, 404, 429):
+                    return resp.status, None
                 resp.raise_for_status()
-                return await resp.json()
+                return resp.status, await resp.json()
         except (ClientError, TimeoutError, ValueError) as err:
             raise ProviderConnectionError(str(err)) from err
 
+    async def _get(self, path: str, params: dict[str, Any]) -> Any:
+        count = len(self._keys)
+        if not count:
+            raise ProviderAuthError("No API key configured")
+        now = dt_util.utcnow()
+        for index in range(count):
+            blocked = self._blocked.get(index)
+            if blocked and blocked[0] > now:
+                continue
+            status, data = await self._fetch(index, path, params)
+            if status in (401, 403, 429):
+                rejected = status != 429
+                if index not in self._blocked or self._blocked[index][0] <= now:
+                    _LOGGER.warning(
+                        "TomTom API key %d of %d was %s (HTTP %d)%s",
+                        index + 1,
+                        count,
+                        "rejected" if rejected else "rate limited",
+                        status,
+                        ", trying the next key" if count > 1 else "",
+                    )
+                cooldown = REJECTED_COOLDOWN if rejected else RATE_LIMIT_COOLDOWN
+                self._blocked[index] = (now + cooldown, rejected)
+                continue
+            self._blocked.pop(index, None)
+            return data
+        if all(self._blocked.get(i, (now, False))[1] for i in range(count)):
+            raise ProviderAuthError("All TomTom API keys were rejected")
+        raise ProviderConnectionError("All TomTom API keys are rate limited or rejected")
+
     async def validate(self) -> None:
-        await self._get(
-            "/nearbySearch/.json",
-            {"lat": 50.11, "lon": 8.68, "radius": 100, "categorySet": EV_CATEGORY, "limit": 1},
-        )
+        """Every key must be accepted; being over the limit does not count as invalid."""
+        if not self._keys:
+            raise ProviderAuthError("No API key configured")
+        params = {"lat": 50.11, "lon": 8.68, "radius": 100, "categorySet": EV_CATEGORY, "limit": 1}
+        for index in range(len(self._keys)):
+            status, _ = await self._fetch(index, "/nearbySearch/.json", params)
+            if status in (401, 403):
+                raise ProviderAuthError(f"API key {index + 1} was rejected")
 
     async def search_stations(
         self,

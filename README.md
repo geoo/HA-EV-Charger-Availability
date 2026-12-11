@@ -15,6 +15,17 @@ A **provider** (data service) is added as an integration entry; **charging stati
 
 When searching, "Only stations with live availability" is on by default, because many registered stations (e.g. Bundesnetzagentur register) are static only.
 
+### Several TomTom API keys
+
+For TomTom you can enter **several API keys**, one per line (commas and spaces also work). Keys are tried in the order you entered them:
+
+- A key that is **rejected** (HTTP 401/403) is set aside for 1 hour, a key that is **over its limit** (HTTP 429) for 15 minutes; the next key is used meanwhile. The first key takes over again once its time is up.
+- If every key is rate limited, the entities become unavailable until a key works again. If every key is rejected, Home Assistant asks you to re-authenticate.
+- When adding the provider, every key must be accepted by TomTom (a key that is only over its limit is fine).
+- Change the keys later under *Settings → Devices & services → EV Charger Availability → ⋮ → Reconfigure*.
+
+Using several keys is meant for spreading the usage of your own free keys. Check TomTom's terms before you rely on it.
+
 ## Entities (one device per station)
 
 - `sensor` **Free chargers** – free charging points; attributes: `total`, `occupied`, `reserved`, `out_of_order`, `last_updated` (time reported by the provider), `last_fetched` (time of the last successful poll), `connectors`

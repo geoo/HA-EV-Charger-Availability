@@ -267,3 +267,31 @@ async def test_last_fetched_attribute_tracks_each_poll(
     await hass.async_block_till_done()
     state = hass.states.get(state.entity_id)
     assert state.attributes["last_fetched"] > first
+
+
+async def test_tomtom_flow_stores_normalized_keys_and_reconfigures(
+    hass: HomeAssistant, aioclient_mock
+) -> None:
+    tomtom = "https://api.tomtom.com/search/2/nearbySearch/.json"
+    aioclient_mock.get(tomtom, json={"results": []})
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"provider": "tomtom"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"api_key": "k1, k2\nk1"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    entry = result["result"]
+    assert entry.data["api_key"] == "k1\nk2"
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+    )
+    assert result["step_id"] == "reconfigure"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"api_key": "k3 k4"}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data["api_key"] == "k3\nk4"

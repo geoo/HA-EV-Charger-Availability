@@ -9,14 +9,21 @@
       },
       "api_key": {
         "title": "API-Schlüssel",
-        "description": "API-Schlüssel für {provider} eingeben.",
+        "description": "API-Schlüssel für {provider} eingeben. Bei TomTom können mehrere Schlüssel eingegeben werden, einer pro Zeile: Wird ein Schlüssel abgelehnt oder ist sein Limit erreicht, wird der nächste verwendet.",
         "data": {
           "api_key": "API-Schlüssel"
         }
       },
       "reauth_confirm": {
         "title": "Erneut authentifizieren",
-        "description": "Der API-Schlüssel für {provider} wurde abgelehnt. Bitte einen neuen eingeben.",
+        "description": "Der API-Schlüssel für {provider} wurde abgelehnt. Bitte einen neuen eingeben (TomTom: alle Schlüssel, einer pro Zeile).",
+        "data": {
+          "api_key": "API-Schlüssel"
+        }
+      },
+      "reconfigure": {
+        "title": "API-Schlüssel ändern",
+        "description": "API-Schlüssel für {provider} ändern. Bei TomTom können mehrere Schlüssel eingegeben werden, einer pro Zeile.",
         "data": {
           "api_key": "API-Schlüssel"
         }
@@ -29,7 +36,9 @@
     "abort": {
       "already_configured": "Dieser Anbieter ist bereits eingerichtet",
       "cannot_connect": "Verbindung zum Anbieter fehlgeschlagen",
-      "reauth_successful": "Erneute Authentifizierung erfolgreich"
+      "reauth_successful": "Erneute Authentifizierung erfolgreich",
+      "reconfigure_successful": "API-Schlüssel aktualisiert",
+      "no_api_key": "Dieser Anbieter verwendet keinen API-Schlüssel"
     }
   },
   "config_subentries": {
