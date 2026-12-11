@@ -97,6 +97,11 @@
     }
   },
   "entity": {
+    "button": {
+      "refresh": {
+        "name": "Update now"
+      }
+    },
     "sensor": {
       "free_chargers": {
         "name": "Free chargers"

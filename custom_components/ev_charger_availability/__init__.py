@@ -17,6 +17,7 @@ from .coordinator import ChargerCoordinator
 from .providers import create_provider
 
 PLATFORMS = [
+    Platform.BUTTON,
     Platform.SENSOR,
     Platform.BINARY_SENSOR,
     Platform.SELECT,

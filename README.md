@@ -30,6 +30,7 @@ Using several keys is meant for spreading the usage of your own free keys. Check
 
 - `sensor` **Free chargers** – free charging points; attributes: `total`, `occupied`, `reserved`, `out_of_order`, `last_updated` (time reported by the provider), `last_fetched` (time of the last successful poll), `connectors`
 - `sensor` **Free <type> chargers** – one per connector type (CCS, Type 2, CHAdeMO, …) with `total`, `max_power_kw`, …
+- `button` **Update now** – request an immediate refresh of all stations under the provider
 - `binary_sensor` **Charger available** – on if at least one is free
 - `select` **Alarm: notify when free** – arm an alarm for *Any connector* or one connector type (e.g. Type 2)
 - `event` **Alarm** – fires `free` (with `connector_type` and `available`) or `expired`
@@ -97,7 +98,7 @@ automation:
 
 ## Lovelace card
 
-The card resource is registered automatically. It shows the free count, one row per connector type and a footer with **Last update**: when Home Assistant last successfully fetched the data from the provider (for example "2 minutes ago"), not when a charger last changed. It follows your Home Assistant language (English or German).
+The card resource is registered automatically. It shows the free count, one row per connector type and a footer with **Last update**: when Home Assistant last successfully fetched the data from the provider (for example "2 minutes ago"), not when a charger last changed. The **Update now** button requests an immediate refresh. Both follow your Home Assistant language (English or German).
 
 ```yaml
 type: custom:ev-charger-card

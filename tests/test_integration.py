@@ -100,8 +100,8 @@ async def test_setup_with_existing_station(hass: HomeAssistant, aioclient_mock) 
     unique_ids = {e.unique_id for e in registry.entities.values()}
     assert f"mobidata_bw_{LOCATION['id']}_free" in unique_ids
     assert f"mobidata_bw_{LOCATION['id']}_any_free" in unique_ids
-    # summary, one connector type, binary sensor, watch select, two events
-    assert len(unique_ids) == 6
+    # summary, one connector type, binary sensor, watch select, two events, refresh button
+    assert len(unique_ids) == 7
 
 
 def _location_with(statuses: list[str]) -> dict:
@@ -139,6 +139,25 @@ async def _setup_station(hass: HomeAssistant, aioclient_mock, statuses, options=
 def _entity(hass: HomeAssistant, domain: str, key: str) -> str:
     registry = er.async_get(hass)
     return registry.async_get_entity_id(domain, DOMAIN, f"mobidata_bw_{LOCATION['id']}_{key}")
+
+
+async def test_refresh_button_updates_station_status(hass: HomeAssistant, aioclient_mock) -> None:
+    await _setup_station(hass, aioclient_mock, ["CHARGING", "CHARGING"])
+    button_id = _entity(hass, "button", "refresh")
+    free_id = _entity(hass, "sensor", "free")
+    assert hass.states.get(free_id).state == "0"
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(
+        f"{BASE_URL}/locations/{LOCATION['id']}",
+        json=_location_with(["AVAILABLE", "CHARGING"]),
+    )
+    await hass.services.async_call(
+        "button", "press", {"entity_id": button_id}, blocking=True
+    )
+    await hass.async_block_till_done()
+
+    assert hass.states.get(free_id).state == "1"
 
 
 async def test_alarm_polls_fast_then_fires_once_and_resets(

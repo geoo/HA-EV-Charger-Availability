@@ -97,6 +97,11 @@
     }
   },
   "entity": {
+    "button": {
+      "refresh": {
+        "name": "Jetzt aktualisieren"
+      }
+    },
     "sensor": {
       "free_chargers": {
         "name": "Freie Ladepunkte"

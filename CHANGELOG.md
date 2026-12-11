@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0-beta7] - 2026-12-11
+
+### Added
+- "Update now" control on the Lovelace card and a station button entity for immediate provider refreshes.
+
 ## [1.0.0-beta6] - 2026-12-11
 
 ### Added
@@ -49,7 +54,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - NOBIL and Google Places have not been tested against live API keys.
 - Armed alarms are not restored after a Home Assistant restart.
 
-[Unreleased]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta6...HEAD
+[Unreleased]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta7...HEAD
+[1.0.0-beta7]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta6...v1.0.0-beta7
 [1.0.0-beta6]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta5...v1.0.0-beta6
 [1.0.0-beta5]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta4...v1.0.0-beta5
 [1.0.0-beta4]: https://github.com/geoo/HA-EV-Charger-Availability/compare/v1.0.0-beta3...v1.0.0-beta4

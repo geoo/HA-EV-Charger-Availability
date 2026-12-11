@@ -2,8 +2,20 @@ const esc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 const TEXT = {
-  en: { now: "just now", updated: "Last update" },
-  de: { now: "gerade eben", updated: "Letzte Aktualisierung" },
+  en: {
+    now: "just now",
+    updated: "Last update",
+    refresh: "Update now",
+    refreshing: "Updating…",
+    refreshFailed: "Update failed",
+  },
+  de: {
+    now: "gerade eben",
+    updated: "Letzte Aktualisierung",
+    refresh: "Jetzt aktualisieren",
+    refreshing: "Wird aktualisiert…",
+    refreshFailed: "Aktualisierung fehlgeschlagen",
+  },
 };
 
 function relativeTime(date, lang) {
@@ -82,7 +94,12 @@ class EvChargerCard extends HTMLElement {
     const t = TEXT[(lang || "en").slice(0, 2)] || TEXT.en;
     // Time of the last successful fetch from the provider, not of the last charger change.
     const fetched = attrs.last_fetched ? new Date(attrs.last_fetched) : null;
-    const foot = fetched ? `${esc(t.updated)}: ${esc(relativeTime(fetched, lang))}` : "";
+    const foot = fetched
+      ? `${esc(t.updated)}: ${esc(relativeTime(fetched, lang))}`
+      : "";
+    const refreshStatus = this._refreshError
+      ? `<span class="error" role="status">${esc(t.refreshFailed)}</span>`
+      : "";
     this.shadowRoot.innerHTML = `
       <style>
         .wrap { padding: 16px; }
@@ -97,7 +114,11 @@ class EvChargerCard extends HTMLElement {
         .busy { background: var(--error-color, #db4437); }
         .unknown { background: var(--disabled-text-color, #9e9e9e); }
         .count { min-width: 3em; text-align: right; }
-        .foot { margin-top: 12px; font-size: 0.8em; color: var(--secondary-text-color); }
+        .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.8em; color: var(--secondary-text-color); }
+        .refresh { border: 0; padding: 4px 8px; border-radius: 4px; background: transparent; color: var(--primary-color); font: inherit; cursor: pointer; }
+        .refresh:hover { background: var(--secondary-background-color); }
+        .refresh:disabled { opacity: 0.6; cursor: default; }
+        .error { color: var(--error-color, #db4437); }
       </style>
       <ha-card>
         <div class="wrap">
@@ -106,9 +127,36 @@ class EvChargerCard extends HTMLElement {
             <span class="big">${known ? `${free}/${total}` : "?"}</span>
           </div>
           ${rows}
-          <div class="foot">${foot}</div>
+          <div class="foot">
+            <span>${foot}</span>
+            <button class="refresh" type="button" ${this._refreshing ? "disabled" : ""}>
+              ${esc(this._refreshing ? t.refreshing : t.refresh)}
+            </button>
+            ${refreshStatus}
+          </div>
         </div>
       </ha-card>`;
+    this.shadowRoot.querySelector(".refresh").addEventListener("click", () => {
+      this._refresh();
+    });
+  }
+
+  async _refresh() {
+    if (this._refreshing) return;
+    this._refreshing = true;
+    this._refreshError = false;
+    this._render();
+    try {
+      await this._hass.callService("homeassistant", "update_entity", {
+        entity_id: this._config.entity,
+      });
+    } catch (error) {
+      console.error("Failed to refresh EV charger availability", error);
+      this._refreshError = true;
+    } finally {
+      this._refreshing = false;
+      this._render();
+    }
   }
 }
 
